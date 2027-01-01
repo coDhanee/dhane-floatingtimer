@@ -83,6 +83,48 @@ function reset() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
+pipBtn.addEventListener("click", async () => {
+  const pipWindow = await documentPictureInPicture.requestWindow({
+    width: 260,
+    height: 130,
+  });
+
+  [...document.styleSheets].forEach((styleSheets) => {
+    try {
+      const cssRules = [...styleSheets.cssRules]
+        .map((rule) => rule.cssText)
+        .join("");
+      const style = document.createElement("style");
+      style.textContent = cssRules;
+      pipWindow.document.head.appendChild(style);
+    } catch (e) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = styleSheets.href;
+      console.log("error", e);
+      pipWindow.document.head.appendChild(link);
+    }
+  });
+
+  pipWindow.start = start;
+  pipWindow.jeda = jeda;
+  pipWindow.reset = reset;
+
+  pipWindow.document.body.style.margin = "0";
+  pipWindow.document.body.style.display = "flex";
+  pipWindow.document.body.style.justifyContent = "center";
+  pipWindow.document.body.style.alignItems = "center";
+  pipWindow.document.body.style.height = "100vh";
+
+  pipWindow.document.body.append(box);
+  pipBtn.style.display = "none";
+
+  pipWindow.addEventListener("pagehide", () => {
+    document.body.append(box);
+    pipBtn.style.display = "inline-block";
+  });
+});
+
 window.addEventListener("beforeunload", saveState);
 
 loadState();
